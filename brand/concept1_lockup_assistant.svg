@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 160" fill="none">
+  <title>Glim Assistant Lockup</title>
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&amp;display=swap');
+      .brand-bold { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 800; font-size: 52px; fill: #0E4333; letter-spacing: -0.035em; }
+      .brand-light { font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; font-weight: 500; font-size: 52px; fill: #0E4333; letter-spacing: -0.02em; opacity: 0.88; }
+    </style>
+  </defs>
+  <g transform="translate(24, 25) scale(0.55)">
+    <path fill-rule="evenodd" clip-rule="evenodd" d="M 62 30 H 138 A 36 36 0 0 1 174 66 V 102 A 36 36 0 0 1 138 138 H 64 L 32 166 A 4 4 0 0 1 26 162 L 30 132 A 36 36 0 0 1 26 102 V 66 A 36 36 0 0 1 62 30 Z M 100 46 Q 107.5 76.5 138 84 Q 107.5 91.5 100 122 Q 92.5 91.5 62 84 Q 92.5 76.5 100 46 Z" fill="#0E4333"/>
+  </g>
+  <text x="156" y="99">
+    <tspan class="brand-bold">Glim</tspan>
+    <tspan dx="12" class="brand-light">Assistant</tspan>
+  </text>
+</svg>

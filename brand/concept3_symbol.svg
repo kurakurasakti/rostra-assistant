@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <title>The Spark Exchange - Glim Works</title>
+  <path d="M 44 38 H 96 A 30 30 0 0 1 126 68 V 94 A 30 30 0 0 1 96 124 H 48 L 26 144 A 3 3 0 0 1 21 141 L 24 120 A 30 30 0 0 1 14 94 V 68 A 30 30 0 0 1 44 38 Z" fill="#25211E"/>
+  <path d="M 156 162 H 104 A 30 30 0 0 1 74 132 V 106 A 30 30 0 0 1 104 76 H 152 L 174 56 A 3 3 0 0 1 179 59 L 176 80 A 30 30 0 0 1 186 106 V 132 A 30 30 0 0 1 156 162 Z" fill="#25211E" opacity="0.85"/>
+  <path d="M 100 68 Q 106.2 93.8 132 100 Q 106.2 106.2 100 132 Q 93.8 106.2 68 100 Q 93.8 93.8 100 68 Z" fill="#F59E0B"/>
+</svg>
