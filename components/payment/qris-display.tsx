@@ -38,10 +38,10 @@ export function QrisDisplay({
       {/* QRIS Card Frame */}
       <div
         className="w-full max-w-sm rounded-2xl border bg-white p-6 shadow-sm flex flex-col items-center text-center relative overflow-hidden"
-        style={{ borderColor: "#E8E4DC" }}
+        style={{ borderColor: "#DFE7E8" }}
       >
         {/* Top QRIS Header banner */}
-        <div className="w-full flex items-center justify-between border-b pb-3 mb-4" style={{ borderColor: "#E8E4DC" }}>
+        <div className="w-full flex items-center justify-between border-b pb-3 mb-4" style={{ borderColor: "#DFE7E8" }}>
           <div className="flex items-center gap-1.5">
             <span className="font-extrabold text-lg tracking-wider text-[#EE2E24]">QRIS</span>
             <span className="text-[10px] text-muted-foreground uppercase tracking-widest font-semibold border-l pl-2 ml-1">
@@ -64,7 +64,7 @@ export function QrisDisplay({
         </div>
 
         {/* QR Code container */}
-        <div className="relative p-4 rounded-xl bg-white border-2 border-dashed border-[#703c8b]/30 mb-4 flex flex-col items-center justify-center">
+        <div className="relative p-4 rounded-xl bg-white border-2 border-dashed border-brand/30 mb-4 flex flex-col items-center justify-center">
           {/* Stylized QR SVG */}
           <svg
             viewBox="0 0 200 200"
@@ -76,64 +76,64 @@ export function QrisDisplay({
             <rect width="200" height="200" fill="#ffffff" />
             
             {/* Top-left Corner Square */}
-            <rect x="10" y="10" width="50" height="50" fill="#1A1A18" rx="4" />
+            <rect x="10" y="10" width="50" height="50" fill="#0d1117" rx="4" />
             <rect x="18" y="18" width="34" height="34" fill="#ffffff" rx="2" />
-            <rect x="26" y="26" width="18" height="18" fill="#703c8b" rx="2" />
+            <rect x="26" y="26" width="18" height="18" fill="#2F49E0" rx="2" />
 
             {/* Top-right Corner Square */}
-            <rect x="140" y="10" width="50" height="50" fill="#1A1A18" rx="4" />
+            <rect x="140" y="10" width="50" height="50" fill="#0d1117" rx="4" />
             <rect x="148" y="18" width="34" height="34" fill="#ffffff" rx="2" />
-            <rect x="156" y="26" width="18" height="18" fill="#703c8b" rx="2" />
+            <rect x="156" y="26" width="18" height="18" fill="#2F49E0" rx="2" />
 
             {/* Bottom-left Corner Square */}
-            <rect x="10" y="140" width="50" height="50" fill="#1A1A18" rx="4" />
+            <rect x="10" y="140" width="50" height="50" fill="#0d1117" rx="4" />
             <rect x="18" y="148" width="34" height="34" fill="#ffffff" rx="2" />
-            <rect x="26" y="156" width="18" height="18" fill="#703c8b" rx="2" />
+            <rect x="26" y="156" width="18" height="18" fill="#2F49E0" rx="2" />
 
             {/* Simulated Data Pattern Grid */}
-            <rect x="70" y="20" width="10" height="10" fill="#1A1A18" />
-            <rect x="90" y="20" width="20" height="10" fill="#1A1A18" />
-            <rect x="120" y="20" width="10" height="10" fill="#1A1A18" />
+            <rect x="70" y="20" width="10" height="10" fill="#0d1117" />
+            <rect x="90" y="20" width="20" height="10" fill="#0d1117" />
+            <rect x="120" y="20" width="10" height="10" fill="#0d1117" />
 
-            <rect x="70" y="40" width="20" height="10" fill="#703c8b" />
-            <rect x="100" y="40" width="10" height="10" fill="#1A1A18" />
-            <rect x="120" y="40" width="10" height="10" fill="#703c8b" />
+            <rect x="70" y="40" width="20" height="10" fill="#2F49E0" />
+            <rect x="100" y="40" width="10" height="10" fill="#0d1117" />
+            <rect x="120" y="40" width="10" height="10" fill="#2F49E0" />
 
-            <rect x="20" y="70" width="10" height="20" fill="#1A1A18" />
-            <rect x="40" y="70" width="20" height="10" fill="#1A1A18" />
-            <rect x="70" y="70" width="20" height="20" fill="#1A1A18" />
-            <rect x="100" y="70" width="30" height="10" fill="#703c8b" />
-            <rect x="140" y="70" width="20" height="10" fill="#1A1A18" />
-            <rect x="170" y="70" width="10" height="20" fill="#1A1A18" />
+            <rect x="20" y="70" width="10" height="20" fill="#0d1117" />
+            <rect x="40" y="70" width="20" height="10" fill="#0d1117" />
+            <rect x="70" y="70" width="20" height="20" fill="#0d1117" />
+            <rect x="100" y="70" width="30" height="10" fill="#2F49E0" />
+            <rect x="140" y="70" width="20" height="10" fill="#0d1117" />
+            <rect x="170" y="70" width="10" height="20" fill="#0d1117" />
 
-            <rect x="20" y="100" width="30" height="10" fill="#703c8b" />
-            <rect x="60" y="100" width="10" height="20" fill="#1A1A18" />
-            <rect x="80" y="100" width="40" height="20" fill="#1A1A18" rx="2" />
-            <rect x="130" y="100" width="20" height="10" fill="#1A1A18" />
-            <rect x="160" y="100" width="20" height="20" fill="#703c8b" />
+            <rect x="20" y="100" width="30" height="10" fill="#2F49E0" />
+            <rect x="60" y="100" width="10" height="20" fill="#0d1117" />
+            <rect x="80" y="100" width="40" height="20" fill="#0d1117" rx="2" />
+            <rect x="130" y="100" width="20" height="10" fill="#0d1117" />
+            <rect x="160" y="100" width="20" height="20" fill="#2F49E0" />
 
-            <rect x="20" y="120" width="10" height="10" fill="#1A1A18" />
-            <rect x="40" y="120" width="20" height="10" fill="#703c8b" />
-            <rect x="130" y="120" width="10" height="20" fill="#1A1A18" />
-            <rect x="150" y="120" width="20" height="10" fill="#1A1A18" />
+            <rect x="20" y="120" width="10" height="10" fill="#0d1117" />
+            <rect x="40" y="120" width="20" height="10" fill="#2F49E0" />
+            <rect x="130" y="120" width="10" height="20" fill="#0d1117" />
+            <rect x="150" y="120" width="20" height="10" fill="#0d1117" />
 
-            <rect x="70" y="140" width="30" height="10" fill="#1A1A18" />
-            <rect x="110" y="140" width="20" height="10" fill="#703c8b" />
-            <rect x="140" y="140" width="10" height="20" fill="#1A1A18" />
-            <rect x="160" y="140" width="20" height="10" fill="#1A1A18" />
+            <rect x="70" y="140" width="30" height="10" fill="#0d1117" />
+            <rect x="110" y="140" width="20" height="10" fill="#2F49E0" />
+            <rect x="140" y="140" width="10" height="20" fill="#0d1117" />
+            <rect x="160" y="140" width="20" height="10" fill="#0d1117" />
 
-            <rect x="70" y="160" width="10" height="20" fill="#703c8b" />
-            <rect x="90" y="160" width="30" height="10" fill="#1A1A18" />
-            <rect x="130" y="160" width="20" height="20" fill="#1A1A18" />
-            <rect x="160" y="160" width="20" height="20" fill="#703c8b" />
+            <rect x="70" y="160" width="10" height="20" fill="#2F49E0" />
+            <rect x="90" y="160" width="30" height="10" fill="#0d1117" />
+            <rect x="130" y="160" width="20" height="20" fill="#0d1117" />
+            <rect x="160" y="160" width="20" height="20" fill="#2F49E0" />
 
-            <rect x="90" y="180" width="20" height="10" fill="#1A1A18" />
-            <rect x="120" y="180" width="10" height="10" fill="#1A1A18" />
-            <rect x="140" y="180" width="20" height="10" fill="#1A1A18" />
+            <rect x="90" y="180" width="20" height="10" fill="#0d1117" />
+            <rect x="120" y="180" width="10" height="10" fill="#0d1117" />
+            <rect x="140" y="180" width="20" height="10" fill="#0d1117" />
 
             {/* Center Glim Badge */}
             <rect x="85" y="85" width="30" height="30" fill="#ffffff" rx="6" />
-            <circle cx="100" cy="100" r="11" fill="#703c8b" />
+            <circle cx="100" cy="100" r="11" fill="#2F49E0" />
             <path
               d="M96 100a4 4 0 1 1 8 0 4 4 0 0 1-8 0"
               fill="#ffffff"
@@ -148,7 +148,7 @@ export function QrisDisplay({
         {/* Payment Amount Box */}
         <div
           className="w-full rounded-xl p-3.5 border mb-4 flex items-center justify-between"
-          style={{ backgroundColor: "#FAF8F4", borderColor: "#E8E4DC" }}
+          style={{ backgroundColor: "#F5F9F9", borderColor: "#DFE7E8" }}
         >
           <div className="text-left">
             <p className="text-[11px] text-muted-foreground">Total Pembayaran</p>
@@ -172,7 +172,7 @@ export function QrisDisplay({
         </div>
 
         {/* Supported Logos Pill */}
-        <div className="w-full pt-2 border-t text-center" style={{ borderColor: "#E8E4DC" }}>
+        <div className="w-full pt-2 border-t text-center" style={{ borderColor: "#DFE7E8" }}>
           <p className="text-[10px] text-muted-foreground uppercase tracking-wider mb-2 font-medium">
             Mendukung Pembayaran
           </p>

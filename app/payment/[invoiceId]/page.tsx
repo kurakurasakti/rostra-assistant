@@ -166,7 +166,7 @@ export default function PaymentInvoicePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#F8F6F2" }}>
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#F5F9F9" }}>
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -195,7 +195,7 @@ export default function PaymentInvoicePage() {
 
   if (!invoice) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center" style={{ backgroundColor: "#F8F6F2" }}>
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center" style={{ backgroundColor: "#F5F9F9" }}>
         <AlertCircle className="w-12 h-12 text-destructive mb-3" />
         <h1 className="font-display font-bold text-xl mb-2">Tagihan Tidak Ditemukan</h1>
         <p className="text-sm text-muted-foreground mb-6">
@@ -218,11 +218,11 @@ export default function PaymentInvoicePage() {
   const isWaiting = invoice.status === "waiting_confirmation"
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F8F6F2" }}>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F5F9F9" }}>
       {/* Header */}
       <header
         className="sticky top-0 z-50 backdrop-blur-md border-b"
-        style={{ backgroundColor: "rgba(248,246,242,0.92)", borderColor: "#E8E4DC" }}
+        style={{ backgroundColor: "rgba(245,249,249,0.92)", borderColor: "#DFE7E8" }}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Logo variant="lockup" tone="light" height={22} />
@@ -287,7 +287,7 @@ export default function PaymentInvoicePage() {
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl p-5 bg-white border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs" style={{ borderColor: "#E8E4DC" }}>
+            <div className="rounded-2xl p-5 bg-white border flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-xs" style={{ borderColor: "#DFE7E8" }}>
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <Badge variant="outline" className="text-amber-800 bg-amber-50 border-amber-300 font-semibold text-[11px]">
@@ -342,7 +342,7 @@ export default function PaymentInvoicePage() {
               <TabsContent value="bank" className="mt-0">
                 <div
                   className="rounded-2xl border bg-white p-6 shadow-xs space-y-4"
-                  style={{ borderColor: "#E8E4DC" }}
+                  style={{ borderColor: "#DFE7E8" }}
                 >
                   <div>
                     <span className="text-xs font-semibold px-2 py-0.5 rounded bg-primary/10 text-primary">
@@ -353,7 +353,7 @@ export default function PaymentInvoicePage() {
                     </h3>
                   </div>
 
-                  <div className="p-4 rounded-xl bg-[#FAF8F4] border border-[#E8E4DC] space-y-3">
+                  <div className="p-4 rounded-xl bg-[#F5F9F9] border border-[#DFE7E8] space-y-3">
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="text-xs text-muted-foreground">Nomor Rekening</p>
@@ -371,7 +371,7 @@ export default function PaymentInvoicePage() {
                       </Button>
                     </div>
 
-                    <div className="border-t border-[#E8E4DC] pt-3 flex items-center justify-between">
+                    <div className="border-t border-[#DFE7E8] pt-3 flex items-center justify-between">
                       <div>
                         <p className="text-xs text-muted-foreground">Nominal Transfer Tepat</p>
                         <p className="font-display font-bold text-lg text-primary">{formattedTotal}</p>
@@ -408,7 +408,7 @@ export default function PaymentInvoicePage() {
             {/* WhatsApp 1-Click Confirmation Card */}
             <div
               className="rounded-2xl border bg-white p-6 shadow-xs text-center"
-              style={{ borderColor: "#E8E4DC" }}
+              style={{ borderColor: "#DFE7E8" }}
             >
               <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-3">
                 <MessageSquare className="w-5 h-5" />
@@ -437,7 +437,7 @@ export default function PaymentInvoicePage() {
             {/* Upload Proof Form Card */}
             <div
               className="rounded-2xl border bg-white p-6 shadow-xs"
-              style={{ borderColor: "#E8E4DC" }}
+              style={{ borderColor: "#DFE7E8" }}
             >
               <h3 className="font-display font-semibold text-base text-foreground mb-3 flex items-center gap-2">
                 <UploadCloud className="w-4 h-4 text-primary" />
@@ -455,8 +455,8 @@ export default function PaymentInvoicePage() {
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                     required
-                    className="h-9 text-xs rounded-xl border-[#E8E4DC]"
-                    style={{ backgroundColor: "#FAF8F4" }}
+                    className="h-9 text-xs rounded-xl border-[#DFE7E8]"
+                    style={{ backgroundColor: "#F5F9F9" }}
                   />
                 </div>
 
@@ -469,8 +469,8 @@ export default function PaymentInvoicePage() {
                     placeholder="Contoh: QRIS BCA / GoPay / Mandiri"
                     value={senderBank}
                     onChange={(e) => setSenderBank(e.target.value)}
-                    className="h-9 text-xs rounded-xl border-[#E8E4DC]"
-                    style={{ backgroundColor: "#FAF8F4" }}
+                    className="h-9 text-xs rounded-xl border-[#DFE7E8]"
+                    style={{ backgroundColor: "#F5F9F9" }}
                   />
                 </div>
 
@@ -483,8 +483,8 @@ export default function PaymentInvoicePage() {
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
                     onChange={(e) => setProofFile(e.target.files?.[0] || null)}
-                    className="h-9 text-xs rounded-xl border-[#E8E4DC] cursor-pointer"
-                    style={{ backgroundColor: "#FAF8F4" }}
+                    className="h-9 text-xs rounded-xl border-[#DFE7E8] cursor-pointer"
+                    style={{ backgroundColor: "#F5F9F9" }}
                   />
                 </div>
 
@@ -498,8 +498,8 @@ export default function PaymentInvoicePage() {
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                     rows={2}
-                    className="text-xs rounded-xl border-[#E8E4DC]"
-                    style={{ backgroundColor: "#FAF8F4" }}
+                    className="text-xs rounded-xl border-[#DFE7E8]"
+                    style={{ backgroundColor: "#F5F9F9" }}
                   />
                 </div>
 

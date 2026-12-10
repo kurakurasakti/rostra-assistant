@@ -9,7 +9,7 @@ export function AuthBrandPanel({ children }: { children: React.ReactNode }) {
   return (
     <div
       className="hidden lg:flex lg:w-[45%] xl:w-[40%] flex-col justify-between p-12 relative overflow-hidden"
-      style={{ background: 'linear-gradient(150deg, #2D1445 0%, #4a2560 70%, #5c3070 100%)' }}
+      style={{ background: 'linear-gradient(150deg, #0d1117 0%, var(--brand-deep) 70%, var(--brand-deep) 100%)' }}
     >
       <div
         aria-hidden="true"

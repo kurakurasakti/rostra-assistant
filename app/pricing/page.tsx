@@ -18,11 +18,11 @@ export default function PricingPage() {
   const currentPlan = billingCycle === "month" ? monthlyPlan : annualPlan
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F8F6F2" }}>
+    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F5F9F9" }}>
       {/* Header */}
       <header
         className="sticky top-0 z-50 backdrop-blur-md border-b"
-        style={{ backgroundColor: "rgba(248,246,242,0.92)", borderColor: "#E8E4DC" }}
+        style={{ backgroundColor: "rgba(245,249,249,0.92)", borderColor: "#DFE7E8" }}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Logo variant="lockup" tone="light" height={22} />
@@ -54,7 +54,7 @@ export default function PricingPage() {
         <div className="text-center mb-12 animate-fade-up">
           <span
             className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1 rounded-full mb-4"
-            style={{ backgroundColor: "#EDE0F5", color: "#4a2560" }}
+            style={{ backgroundColor: "var(--brand-mist)", color: "var(--brand-deep)" }}
           >
             <Sparkles className="w-3.5 h-3.5" />
             Investasi Terbaik untuk Efisiensi Bisnis
@@ -71,7 +71,7 @@ export default function PricingPage() {
           <div className="flex items-center justify-center gap-3 mt-8">
             <div
               className="inline-flex items-center p-1 rounded-xl border bg-white shadow-xs"
-              style={{ borderColor: "#E8E4DC" }}
+              style={{ borderColor: "#DFE7E8" }}
             >
               <button
                 type="button"
@@ -107,7 +107,7 @@ export default function PricingPage() {
           {/* Free Trial Card */}
           <div
             className="rounded-2xl p-8 border bg-white flex flex-col justify-between"
-            style={{ borderColor: "#E8E4DC" }}
+            style={{ borderColor: "#DFE7E8" }}
           >
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -153,7 +153,7 @@ export default function PricingPage() {
           {/* Glim Pro Card */}
           <div
             className="rounded-2xl p-8 border-2 bg-white flex flex-col justify-between relative shadow-lg"
-            style={{ borderColor: "#703c8b" }}
+            style={{ borderColor: "var(--brand)" }}
           >
             <div className="absolute -top-3.5 right-6">
               <span className="text-xs font-bold px-3 py-1 rounded-full bg-primary text-white shadow-xs">
@@ -193,7 +193,7 @@ export default function PricingPage() {
                   <li key={item} className="flex items-start gap-2.5 text-sm text-foreground">
                     <span
                       className="w-4 h-4 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5"
-                      style={{ backgroundColor: "#EDE0F5", color: "#703c8b" }}
+                      style={{ backgroundColor: "var(--brand-mist)", color: "var(--brand)" }}
                     >
                       <Check className="w-2.5 h-2.5" />
                     </span>
@@ -215,7 +215,7 @@ export default function PricingPage() {
         {/* Payment Methods Info Box */}
         <div
           className="mt-14 rounded-2xl border p-6 text-center max-w-3xl mx-auto bg-white/70"
-          style={{ borderColor: "#E8E4DC" }}
+          style={{ borderColor: "#DFE7E8" }}
         >
           <h4 className="font-display font-semibold text-base mb-2">Metode Pembayaran Mudah & Fleksibel</h4>
           <p className="text-sm text-muted-foreground max-w-lg mx-auto mb-4">

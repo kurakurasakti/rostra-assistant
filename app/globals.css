@@ -11,6 +11,11 @@
   --font-mono: ui-monospace, 'Cascadia Code', 'Fira Code', Consolas, monospace;
   --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --color-brand: var(--brand);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-light: var(--brand-light);
+  --color-brand-mist: var(--brand-mist);
+  --color-aqua: var(--aqua);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -58,6 +63,16 @@
     opacity: 1;
     transform: translateY(0);
   }
+}
+
+/* Fixed brand colours (same in light and dark) */
+:root {
+  --brand: #2f49e0; /* assistant cobalt */
+  --brand-deep: #1b2a9b;
+  --brand-light: #6b80ff; /* cobalt for text/rings on ink */
+  --brand-mist: #e8ecff;
+  --brand-mist-border: #cad3ff;
+  --aqua: #83ced0; /* Glim Works aqua */
 }
 
 /* Light mode: Glim Works ink #0d1117, aqua #83ced0, assistant cobalt #2F49E0 */
@@ -198,15 +213,15 @@
   0% {
     opacity: 0;
     transform: translateY(10px);
-    box-shadow: 0 0 0 0 rgba(232, 163, 61, 0);
+    box-shadow: 0 0 0 0 rgba(131, 206, 208, 0);
   }
   55% {
-    box-shadow: 0 0 24px 8px rgba(232, 163, 61, 0.22);
+    box-shadow: 0 0 24px 8px rgba(131, 206, 208, 0.22);
   }
   100% {
     opacity: 1;
     transform: translateY(0);
-    box-shadow: 0 0 0 0 rgba(232, 163, 61, 0);
+    box-shadow: 0 0 0 0 rgba(131, 206, 208, 0);
   }
 }
 
@@ -223,10 +238,10 @@
 @keyframes draft-glow-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(232, 163, 61, 0);
+    box-shadow: 0 0 0 0 rgba(131, 206, 208, 0);
   }
   50% {
-    box-shadow: 0 0 32px 8px rgba(232, 163, 61, 0.3);
+    box-shadow: 0 0 32px 8px rgba(131, 206, 208, 0.3);
   }
 }
 
