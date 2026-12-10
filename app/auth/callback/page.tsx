@@ -141,7 +141,7 @@ function AuthCallbackInner() {
       <div
         className="hidden lg:flex lg:w-[45%] xl:w-[40%] flex-col justify-between p-12 relative overflow-hidden"
         style={{
-          background: "linear-gradient(135deg, #4a2560 0%, #703c8b 40%, #8b5aa3 100%)",
+          background: "linear-gradient(135deg, var(--brand-deep) 0%, var(--brand) 40%, var(--brand-light) 100%)",
         }}
       >
         <div className="absolute inset-0 overflow-hidden">

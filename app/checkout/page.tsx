@@ -95,11 +95,11 @@ function CheckoutContent() {
   }).format(plan.price)
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F8F6F2" }}>
+    <div className="force-light min-h-screen flex flex-col" style={{ backgroundColor: "#F5F9F9" }}>
       {/* Header */}
       <header
         className="sticky top-0 z-50 backdrop-blur-md border-b"
-        style={{ backgroundColor: "rgba(248,246,242,0.92)", borderColor: "#E8E4DC" }}
+        style={{ backgroundColor: "rgba(245,249,249,0.92)", borderColor: "#DFE7E8" }}
       >
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -135,7 +135,7 @@ function CheckoutContent() {
             {/* Plan Selector Card */}
             <div
               className="rounded-2xl border bg-white p-6 shadow-xs"
-              style={{ borderColor: "#E8E4DC" }}
+              style={{ borderColor: "#DFE7E8" }}
             >
               <h2 className="font-display font-semibold text-base mb-4 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-primary" />
@@ -202,7 +202,7 @@ function CheckoutContent() {
             {/* Payment Method Selector Card */}
             <div
               className="rounded-2xl border bg-white p-6 shadow-xs"
-              style={{ borderColor: "#E8E4DC" }}
+              style={{ borderColor: "#DFE7E8" }}
             >
               <h2 className="font-display font-semibold text-base mb-4 flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-primary" />
@@ -317,7 +317,7 @@ function CheckoutContent() {
           <div className="space-y-4">
             <div
               className="rounded-2xl border bg-white p-6 shadow-sm sticky top-20"
-              style={{ borderColor: "#E8E4DC" }}
+              style={{ borderColor: "#DFE7E8" }}
             >
               <h3 className="font-display font-bold text-base mb-4 text-foreground">
                 Ringkasan Pesanan

@@ -1,7 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
-  <title>The Crafted G-Stamp</title>
-  <!-- Architectural G with conversational speech tail -->
-  <path d="M 100 22 C 144 22 178 56 178 100 H 148 C 148 74 126 52 100 52 C 74 52 52 74 52 100 C 52 126 74 148 100 148 C 114 148 126 142 134 132 H 104 V 106 H 178 C 178 144 144 178 100 178 C 72 178 48 164 34 144 L 18 158 A 3 3 0 0 1 14 154 L 20 132 C 14 122 12 111 12 100 C 12 56 52 22 100 22 Z" fill="#25211E"/>
-  <!-- Amber spark illuminating the aperture -->
-  <path d="M 100.0 68.0 Q 106.2 93.8 132.0 100.0 Q 106.2 106.2 100.0 132.0 Q 93.8 106.2 68.0 100.0 Q 93.8 93.8 100.0 68.0 Z" fill="#F59E0B"/>
-</svg>

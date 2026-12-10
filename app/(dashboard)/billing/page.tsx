@@ -172,7 +172,7 @@ export default function BillingPage() {
           style={{
             background: isActive
               ? "radial-gradient(circle, rgba(26,122,74,0.3) 0%, transparent 70%)"
-              : "radial-gradient(circle, rgba(112,60,139,0.3) 0%, transparent 70%)",
+              : "radial-gradient(circle, rgba(47,73,224,0.3) 0%, transparent 70%)",
           }}
         />
 

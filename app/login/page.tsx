@@ -94,10 +94,10 @@ export default function LoginPage() {
 
   return (
     <div
-      className="min-h-screen relative overflow-hidden flex flex-col items-center justify-center px-6 py-12"
-      style={{ backgroundColor: "#F8F6F2" }}
+      className="force-light min-h-screen relative overflow-hidden flex flex-col items-center justify-center px-6 py-12"
+      style={{ backgroundColor: "#F5F9F9" }}
     >
-      <AuthAmbientBg goldOpacity={0.22} aubergineOpacity={0.26} />
+      <AuthAmbientBg aquaOpacity={0.22} cobaltOpacity={0.26} />
 
       <div className="relative z-10 w-full flex flex-col items-center">
         <div className="flex items-center mb-8">
@@ -107,7 +107,7 @@ export default function LoginPage() {
         <div className="w-full max-w-md animate-fade-up">
           <div
             className="rounded-2xl bg-white border p-8 shadow-sm"
-            style={{ borderColor: "#E8E4DC" }}
+            style={{ borderColor: "#DFE7E8" }}
           >
             <div className="mb-7">
               <h2 className="font-display font-bold text-2xl tracking-tight text-zinc-900">
@@ -151,8 +151,8 @@ export default function LoginPage() {
                   required
                   disabled={loading || isLocked}
                   autoComplete="email"
-                  className="h-10 rounded-xl border-[#E8E4DC]"
-                  style={{ backgroundColor: "#FAF8F4" }}
+                  className="h-10 rounded-xl border-[#DFE7E8]"
+                  style={{ backgroundColor: "#F5F9F9" }}
                 />
               </div>
 
@@ -170,8 +170,8 @@ export default function LoginPage() {
                     required
                     disabled={loading || isLocked}
                     autoComplete="current-password"
-                    className="h-10 pr-10 rounded-xl border-[#E8E4DC]"
-                    style={{ backgroundColor: "#FAF8F4" }}
+                    className="h-10 pr-10 rounded-xl border-[#DFE7E8]"
+                    style={{ backgroundColor: "#F5F9F9" }}
                   />
                   <button
                     type="button"
