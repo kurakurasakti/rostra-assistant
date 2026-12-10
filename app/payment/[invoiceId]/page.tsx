@@ -166,7 +166,7 @@ export default function PaymentInvoicePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#F5F9F9" }}>
+      <div className="force-light min-h-screen flex items-center justify-center p-4" style={{ backgroundColor: "#F5F9F9" }}>
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -195,7 +195,7 @@ export default function PaymentInvoicePage() {
 
   if (!invoice) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center" style={{ backgroundColor: "#F5F9F9" }}>
+      <div className="force-light min-h-screen flex flex-col items-center justify-center p-6 text-center" style={{ backgroundColor: "#F5F9F9" }}>
         <AlertCircle className="w-12 h-12 text-destructive mb-3" />
         <h1 className="font-display font-bold text-xl mb-2">Tagihan Tidak Ditemukan</h1>
         <p className="text-sm text-muted-foreground mb-6">
@@ -218,7 +218,7 @@ export default function PaymentInvoicePage() {
   const isWaiting = invoice.status === "waiting_confirmation"
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F5F9F9" }}>
+    <div className="force-light min-h-screen flex flex-col" style={{ backgroundColor: "#F5F9F9" }}>
       {/* Header */}
       <header
         className="sticky top-0 z-50 backdrop-blur-md border-b"

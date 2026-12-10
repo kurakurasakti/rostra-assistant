@@ -75,8 +75,11 @@
   --aqua: #83ced0; /* Glim Works aqua */
 }
 
-/* Light mode: Glim Works ink #0d1117, aqua #83ced0, assistant cobalt #2F49E0 */
-:root {
+/* Light mode: Glim Works ink #0d1117, aqua #83ced0, assistant cobalt #2F49E0.
+   .force-light re-applies these on pages that hard-code a light background
+   (landing, pricing, auth, checkout) so text stays readable in dark mode. */
+:root,
+.force-light {
   --background: oklch(0.985 0.003 215);
   --foreground: oklch(0.18 0.015 260); /* ink #0d1117 */
   --card: oklch(1 0 0);
@@ -147,6 +150,10 @@
 }
 
 @layer base {
+  .force-light {
+    color-scheme: light;
+    color: var(--foreground);
+  }
   * {
     @apply border-border outline-ring/50;
   }

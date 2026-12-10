@@ -58,7 +58,7 @@ const faqJsonLd = {
 export default function LandingPage() {
   return (
     <div
-      className="min-h-screen flex flex-col"
+      className="force-light min-h-screen flex flex-col"
       style={{ backgroundColor: "#F5F9F9", color: "#0d1117" }}
     >
       {/* ── Navbar ── */}

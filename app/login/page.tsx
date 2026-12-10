@@ -94,7 +94,7 @@ export default function LoginPage() {
 
   return (
     <div
-      className="min-h-screen relative overflow-hidden flex flex-col items-center justify-center px-6 py-12"
+      className="force-light min-h-screen relative overflow-hidden flex flex-col items-center justify-center px-6 py-12"
       style={{ backgroundColor: "#F5F9F9" }}
     >
       <AuthAmbientBg aquaOpacity={0.22} cobaltOpacity={0.26} />

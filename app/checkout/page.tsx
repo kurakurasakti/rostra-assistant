@@ -95,7 +95,7 @@ function CheckoutContent() {
   }).format(plan.price)
 
   return (
-    <div className="min-h-screen flex flex-col" style={{ backgroundColor: "#F5F9F9" }}>
+    <div className="force-light min-h-screen flex flex-col" style={{ backgroundColor: "#F5F9F9" }}>
       {/* Header */}
       <header
         className="sticky top-0 z-50 backdrop-blur-md border-b"
