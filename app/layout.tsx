@@ -22,17 +22,17 @@ const spaceGrotesk = Space_Grotesk({
 export const metadata: Metadata = {
   // `||` not `??` — NEXT_PUBLIC_APP_URL may be set to empty string, which `??` lets through
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://glim.app"),
-  title: "Glim — Asisten Bisnis WhatsApp",
+  title: "Glim Assistant — Asisten Bisnis WhatsApp",
   description: "Kelola Client, pesanan, dan pesan WhatsApp dalam satu tempat",
   icons: {
-    icon: "/icon.svg",
-    apple: "/apple-icon.svg",
+    icon: [{ url: "/icon.svg", type: "image/svg+xml" }, { url: "/favicon.ico" }],
+    apple: "/apple-icon.png",
   },
   // og:image comes from app/opengraph-image.tsx (PNG — WhatsApp/FB don't render SVG previews)
   openGraph: {
-    title: "Glim — Asisten Bisnis WhatsApp",
+    title: "Glim Assistant — Asisten Bisnis WhatsApp",
     description: "Kelola Client, pesanan, dan pesan WhatsApp dalam satu tempat",
-    siteName: "Glim",
+    siteName: "Glim Assistant",
     locale: "id_ID",
     type: "website",
   },

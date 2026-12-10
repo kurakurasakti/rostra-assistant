@@ -25,10 +25,10 @@ export function Logo({
     return (
       // eslint-disable-next-line @next/next/no-img-element
       <img
-        src="/assets/logo-i-mark.svg"
-        alt="Glim"
+        src="/assets/logo-mark.svg"
+        alt="Glim assistant"
         height={height}
-        width={height * (64 / 96)}
+        width={height}
         className={cn("inline-block", className)}
       />
     )
@@ -38,9 +38,9 @@ export function Logo({
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={LOCKUP_SRC[tone]}
-      alt="Glim — AI Assistant"
+      alt="Glim assistant"
       height={height}
-      width={height * (232 / 76)}
+      width={Math.round(height * (1047.2 / 120))}
       className={cn("inline-block", className)}
     />
   )

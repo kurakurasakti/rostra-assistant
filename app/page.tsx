@@ -19,7 +19,7 @@ import { faqs } from "@/components/landing/faq-data"
 import { WaMockup } from "@/components/landing/wa-mockup"
 import { Logo } from "@/components/logo"
 
-const pageTitle = "Glim — AI Assistant WhatsApp untuk Bisnis Indonesia"
+const pageTitle = "Glim Assistant — AI WhatsApp untuk Bisnis Indonesia"
 const pageDescription =
   "Balas pesan pelanggan dengan gaya bicaramu sendiri. Pengingat pembayaran otomatis. Kelola pesanan dalam satu tempat. Khusus untuk bisnis jasa Indonesia."
 
