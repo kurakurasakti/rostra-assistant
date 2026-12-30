@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { withErrorHandler } from "@/lib/api-handler"
 import { createClient } from "@/lib/supabase/server"
+import { waServiceFetch } from "@/lib/wa-service"
 
 async function handleGET() {
   const supabase = await createClient()
@@ -12,7 +13,11 @@ async function handleGET() {
   const waUrl = process.env.WA_SERVICE_URL?.replace(/\/$/, "")
   if (!waUrl) return NextResponse.json({ error: "WA_SERVICE_URL not configured" }, { status: 500 })
 
-  const res = await fetch(`${waUrl}/session/${user.id}/qr`)
+  const res = await waServiceFetch(`/session/${user.id}/qr`)
+  if (!res.ok) {
+    console.error("[whatsapp/qr] WA service failed:", res.status)
+    return NextResponse.json({ error: "Layanan WhatsApp tidak merespons." }, { status: 502 })
+  }
   const data = await res.json()
   return NextResponse.json(data)
 }

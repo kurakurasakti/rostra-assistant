@@ -8,8 +8,9 @@ import type {
   Order,
   PaymentStage,
   Profile,
+  ScheduledMessage,
 } from "@/types"
-import { formatRupiah, interpolateTemplate } from "./templates"
+import { formatRupiah, interpolateTemplate, withoutEmptyLocation } from "./templates"
 
 const TZ = "Asia/Jakarta"
 
@@ -32,11 +33,30 @@ function formatWIB(date: Date): string {
 }
 
 function makePaymentReminderDate(dueDate: string, daysBefore: number): Date {
-  // Parse due_date as YYYY-MM-DD, set 09:00 WIB
-  const d = new Date(dueDate + "T00:00:00")
-  d.setDate(d.getDate() - daysBefore)
-  const ymd = d.toISOString().slice(0, 10)
-  return new Date(`${ymd}T09:00:00+07:00`)
+  // due_date is YYYY-MM-DD; remind at 09:00 WIB regardless of the runtime's own time zone
+  const d = new Date(`${dueDate}T09:00:00+07:00`)
+  return new Date(d.getTime() - daysBefore * 24 * 60 * 60 * 1000)
+}
+
+function makeAppointmentReminderDate(scheduledAt: string, hoursBefore: number): Date {
+  return new Date(new Date(scheduledAt).getTime() - hoursBefore * 60 * 60 * 1000)
+}
+
+export const PAYMENT_REMINDER_DAYS = [3, 1, 0]
+export const APPOINTMENT_REMINDER_HOURS = [24, 3, 1]
+
+/**
+ * Earliest reminder that is still in the future, so an order recorded close to its deadline still
+ * gets one. Falls back to the shortest offset, for which the scheduler then creates no message.
+ */
+export function pickReminderOffset(
+  kind: "payment" | "appointment",
+  date: string,
+  offsets: number[],
+  now: Date = new Date(),
+): number {
+  const reminderDate = kind === "payment" ? makePaymentReminderDate : makeAppointmentReminderDate
+  return offsets.find((o) => reminderDate(date, o) > now) ?? offsets[offsets.length - 1]
 }
 
 export function generateScheduledMessages(
@@ -46,7 +66,12 @@ export function generateScheduledMessages(
   stages: PaymentStage[],
   appointments: Appointment[],
   templates: MessageTemplate[],
+  /** When to send the order confirmation; null when the customer must not get one (again). */
+  confirmationAt: Date | null = new Date(Date.now() + 5 * 60 * 1000),
 ): ScheduledMessageInsert[] {
+  // Finished and cancelled orders never message the customer
+  if (order.status !== "aktif") return []
+
   const now = new Date()
   const result: ScheduledMessageInsert[] = []
 
@@ -61,10 +86,9 @@ export function generateScheduledMessages(
     total_price: formatRupiah(order.total_price),
   }
 
-  // 1. Konfirmasi pesanan — now + 5 min
+  // 1. Konfirmasi pesanan
   const konfTpl = getTemplate("konfirmasi_pesanan")
-  if (konfTpl) {
-    const scheduledAt = new Date(now.getTime() + 5 * 60 * 1000)
+  if (konfTpl && confirmationAt) {
     result.push({
       user_id: order.user_id,
       order_id: order.id,
@@ -74,7 +98,7 @@ export function generateScheduledMessages(
       message_type: "konfirmasi_pesanan",
       whatsapp_number: client.whatsapp_number,
       message_body: interpolateTemplate(konfTpl.body, baseVars),
-      scheduled_at: scheduledAt.toISOString(),
+      scheduled_at: confirmationAt.toISOString(),
       status: "menunggu",
     })
   }
@@ -114,7 +138,7 @@ export function generateScheduledMessages(
   if (apptTpl) {
     for (const appt of appointments) {
       const apptTime = new Date(appt.scheduled_at)
-      const scheduledAt = new Date(apptTime.getTime() - appt.reminder_hours_before * 60 * 60 * 1000)
+      const scheduledAt = makeAppointmentReminderDate(appt.scheduled_at, appt.reminder_hours_before)
       if (scheduledAt <= now) continue
 
       const vars = {
@@ -132,7 +156,7 @@ export function generateScheduledMessages(
         appointment_id: appt.id,
         message_type: "pengingat_janji_temu",
         whatsapp_number: client.whatsapp_number,
-        message_body: interpolateTemplate(apptTpl.body, vars),
+        message_body: interpolateTemplate(withoutEmptyLocation(apptTpl.body, appt.location), vars),
         scheduled_at: scheduledAt.toISOString(),
         status: "menunggu",
       })
@@ -140,4 +164,34 @@ export function generateScheduledMessages(
   }
 
   return result
+}
+
+type ExistingMessage = Pick<
+  ScheduledMessage,
+  "message_type" | "payment_stage_id" | "appointment_id" | "scheduled_at" | "status"
+>
+
+/**
+ * When to send the order confirmation, given what is already scheduled for the order: a new order
+ * gets one, a pending one keeps its time, and one that was sent or cancelled is never repeated.
+ */
+export function nextConfirmationAt(
+  existing: ExistingMessage[],
+  now: Date = new Date(),
+): Date | null {
+  const confirmations = existing.filter((m) => m.message_type === "konfirmasi_pesanan")
+  if (confirmations.length === 0) return new Date(now.getTime() + 5 * 60 * 1000)
+  const pending = confirmations.find((m) => m.status === "menunggu")
+  return pending ? new Date(pending.scheduled_at) : null
+}
+
+/** Drop reminders the customer already received for the same stage/appointment and time. */
+export function withoutAlreadySent(
+  messages: ScheduledMessageInsert[],
+  existing: ExistingMessage[],
+): ScheduledMessageInsert[] {
+  const key = (m: Omit<ExistingMessage, "status">) =>
+    [m.message_type, m.payment_stage_id, m.appointment_id, Date.parse(m.scheduled_at)].join("|")
+  const sent = new Set(existing.filter((m) => m.status === "terkirim").map(key))
+  return messages.filter((m) => m.message_type === "konfirmasi_pesanan" || !sent.has(key(m)))
 }

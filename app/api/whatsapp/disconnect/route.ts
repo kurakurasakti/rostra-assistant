@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { withErrorHandler } from "@/lib/api-handler"
 import { createClient } from "@/lib/supabase/server"
+import { waServiceFetch } from "@/lib/wa-service"
 
 async function handlePOST() {
   const supabase = await createClient()
@@ -11,7 +12,7 @@ async function handlePOST() {
 
   const waUrl = process.env.WA_SERVICE_URL?.replace(/\/$/, "")
   if (waUrl) {
-    await fetch(`${waUrl}/session/${user.id}/disconnect`, { method: "POST" }).catch((err) => console.error("[whatsapp/disconnect] background task failed:", err))
+    await waServiceFetch(`/session/${user.id}/disconnect`, { method: "POST" }).catch((err) => console.error("[whatsapp/disconnect] background task failed:", err))
   }
 
   await supabase

@@ -107,9 +107,9 @@ function AuthCallbackInner() {
           .eq("id", user.id)
           .single()
 
-        // Redirect to settings for onboarding or dashboard if complete
+        // Redirect to onboarding or dashboard if complete
         if (profile && !profile.onboarding_complete) {
-          router.push("/settings")
+          router.push("/mulai")
         } else {
           router.push("/dashboard")
         }

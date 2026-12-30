@@ -450,7 +450,7 @@ export default function SettingsPage() {
                 Lengkapi koneksi WhatsApp
               </p>
               <p className="text-xs text-amber-600/80 dark:text-amber-400/70 mt-0.5">
-                Scan QR di tab Koneksi WhatsApp untuk mulai menggunakan Glim.
+                Hubungkan nomor bisnismu di bagian Sambungan WhatsApp untuk mulai menggunakan Glim.
               </p>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { withErrorHandler } from "@/lib/api-handler"
 import { createClient } from "@/lib/supabase/server"
+import { waServiceFetch } from "@/lib/wa-service"
 import { normalizeWANumber } from "@/lib/whatsapp"
 
 async function handlePOST() {
@@ -20,7 +21,7 @@ async function handlePOST() {
 
   try {
     // 1. Fetch contacts from rostra-wa
-    const res = await fetch(`${WA_SERVICE_URL}/session/${user.id}/contacts`)
+    const res = await waServiceFetch(`/session/${user.id}/contacts`)
     if (!res.ok) {
       if (res.status === 404) {
         return NextResponse.json({ success: true, count: 0, message: "No active session" })

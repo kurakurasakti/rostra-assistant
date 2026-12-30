@@ -1,16 +1,17 @@
 "use client"
 
-import { Bell, CheckCircle2, Link2, Link2Off, Loader2, QrCode } from "lucide-react"
-import { useCallback, useEffect, useRef, useState } from "react"
+import { Bell, CheckCircle2, Link2, Link2Off, Loader2 } from "lucide-react"
+import { useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Skeleton } from "@/components/ui/skeleton"
+import WhatsAppConnect from "@/components/whatsapp/WhatsAppConnect"
 import { apiFetch } from "@/lib/api-client"
 import { createClient } from "@/lib/supabase/client"
 
-type WaStep = "checking" | "idle" | "generating" | "scanning" | "connected"
+type WaStep = "checking" | "idle" | "connected"
 
 export default function WhatsAppSection({
   initialNotificationNumber,
@@ -22,20 +23,10 @@ export default function WhatsAppSection({
   onConnected?: () => void
 }) {
   const [waStep, setWaStep] = useState<WaStep>("checking")
-  const [waNumber, setWaNumber] = useState("")
-  const [qrBase64, setQrBase64] = useState("")
   const [connectedNumber, setConnectedNumber] = useState("")
   const [notificationNumber, setNotificationNumber] = useState(initialNotificationNumber ?? "")
   const [savingNotif, setSavingNotif] = useState(false)
   const [disconnecting, setDisconnecting] = useState(false)
-  const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null)
-
-  const stopPolling = useCallback(() => {
-    if (pollingRef.current) {
-      clearInterval(pollingRef.current)
-      pollingRef.current = null
-    }
-  }, [])
 
   useEffect(() => {
     fetch("/api/whatsapp/status")
@@ -49,59 +40,9 @@ export default function WhatsAppSection({
         }
       })
       .catch(() => setWaStep("idle"))
-    return () => stopPolling()
-  }, [stopPolling])
-
-  async function handleGenerateQR() {
-    if (!waNumber.trim()) return
-    setWaStep("generating")
-    const { ok, data, error } = await apiFetch<{ qr?: string }>(
-      "/api/whatsapp/connect",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ whatsapp_number: waNumber.trim() }),
-      },
-      "Gagal membuat QR.",
-    )
-    if (!ok) {
-      toast.error(error)
-      setWaStep("idle")
-      return
-    }
-    if (!data.qr) {
-      toast.error("QR tidak tersedia. Coba lagi.")
-      setWaStep("idle")
-      return
-    }
-    setQrBase64(data.qr)
-    setWaStep("scanning")
-    startPolling()
-  }
-
-  function startPolling() {
-    stopPolling()
-    pollingRef.current = setInterval(async () => {
-      const { ok, data } = await apiFetch<{ connected?: boolean; number?: string }>(
-        "/api/whatsapp/status",
-      )
-      if (ok && data.connected) {
-        stopPolling()
-        setConnectedNumber(data.number ?? waNumber)
-        setWaStep("connected")
-        onConnected?.()
-        toast.success("WhatsApp berhasil terhubung!")
-        // Trigger history sync after delay — messaging-history.set fires async from WA
-        // and may arrive seconds after the connection.update event
-        setTimeout(() => {
-          fetch("/api/whatsapp/sync-history", { method: "POST" }).catch(() => {})
-        }, 10000)
-      }
-    }, 3000)
-  }
+  }, [])
 
   async function handleDisconnect() {
-    stopPolling()
     setDisconnecting(true)
     const { ok, error } = await apiFetch(
       "/api/whatsapp/disconnect",
@@ -110,7 +51,6 @@ export default function WhatsAppSection({
     )
     if (ok) {
       setWaStep("idle")
-      setQrBase64("")
       setConnectedNumber("")
       toast.success("WhatsApp diputus.")
     } else {
@@ -145,13 +85,13 @@ export default function WhatsAppSection({
 
   return (
     <div className="space-y-6">
-      {/* QR Connect section */}
+      {/* Connect section */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="font-display font-semibold text-sm">Koneksi WhatsApp</h2>
             <p className="text-xs text-muted-foreground mt-0.5">
-              Hubungkan nomor WhatsApp bisnis via QR scan.
+              Hubungkan nomor WhatsApp bisnis dengan kode atau QR.
             </p>
           </div>
           {waStep === "connected" ? (
@@ -170,72 +110,13 @@ export default function WhatsAppSection({
         )}
 
         {waStep === "idle" && (
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label className="text-sm font-medium">Nomor WhatsApp Bisnis</Label>
-              <Input
-                placeholder="628123456789"
-                value={waNumber}
-                onChange={(e) => setWaNumber(e.target.value)}
-                className="h-10"
-              />
-              <p className="text-xs text-muted-foreground">
-                Format internasional tanpa +, contoh: 628123456789
-              </p>
-            </div>
-            <Button onClick={handleGenerateQR} disabled={!waNumber.trim()} className="gap-2">
-              <QrCode className="w-4 h-4" />
-              Generate QR
-            </Button>
-          </div>
-        )}
-
-        {waStep === "generating" && (
-          <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
-            <Loader2 className="w-4 h-4 animate-spin" />
-            Membuat QR code...
-          </div>
-        )}
-
-        {waStep === "scanning" && (
-          <div className="space-y-3">
-            <p className="text-xs text-muted-foreground">
-              Scan QR ini dengan WhatsApp di nomor <strong>{waNumber}</strong>. Menunggu scan...
-            </p>
-            <div className="flex items-start gap-4">
-              <div className="rounded-lg border border-border bg-white p-2 inline-block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={
-                    qrBase64?.startsWith("http") || qrBase64?.startsWith("data:")
-                      ? qrBase64
-                      : `data:image/png;base64,${qrBase64}`
-                  }
-                  alt="QR Code WhatsApp"
-                  className="w-48 h-48"
-                />
-              </div>
-              <div className="space-y-2 pt-1">
-                <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                  Menunggu scan...
-                </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="h-7 text-xs"
-                  onClick={() => {
-                    stopPolling()
-                    setWaStep("idle")
-                    setQrBase64("")
-                  }}
-                >
-                  Batal
-                </Button>
-              </div>
-            </div>
-          </div>
+          <WhatsAppConnect
+            onConnected={(number) => {
+              setConnectedNumber(number)
+              setWaStep("connected")
+              onConnected?.()
+            }}
+          />
         )}
 
         {waStep === "connected" && (

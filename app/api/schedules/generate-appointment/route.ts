@@ -3,7 +3,7 @@ import { toZonedTime } from "date-fns-tz"
 import { NextResponse } from "next/server"
 import { withErrorHandler } from "@/lib/api-handler"
 import { createClient } from "@/lib/supabase/server"
-import { interpolateTemplate } from "@/lib/templates"
+import { interpolateTemplate, withoutEmptyLocation } from "@/lib/templates"
 
 const TZ = "Asia/Jakarta"
 
@@ -57,7 +57,7 @@ async function handlePOST(request: Request) {
   const zoned = toZonedTime(apptTime, TZ)
   const scheduledDate = format(zoned, "d MMM yyyy, HH:mm") + " WIB"
 
-  const messageBody = interpolateTemplate(template.body, {
+  const messageBody = interpolateTemplate(withoutEmptyLocation(template.body, appt.location), {
     client_name: client.name,
     business_name: profileRes.data.business_name,
     appointment_title: appt.title,

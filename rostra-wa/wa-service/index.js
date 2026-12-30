@@ -1,6 +1,7 @@
 require("dotenv").config();
 const fs = require("fs");
 const path = require("path");
+const { createHash, timingSafeEqual } = require("crypto");
 
 const express = require("express");
 const makeWASocket = require("@whiskeysockets/baileys").default;
@@ -14,7 +15,6 @@ const {
 const pino = require("pino");
 
 const app = express();
-app.use(express.json());
 
 const sessions = new Map();
 // Pending on-demand fetchMessageHistory() requests, keyed by peerDataRequestSessionId
@@ -36,10 +36,39 @@ const PORT = process.env.PORT || 3800;
 
 if (!WEBHOOK_SECRET) {
   console.error(
-    "[wa-service] WEBHOOK_SECRET is not set — the app will reject every forwarded message with 403. " +
+    "[wa-service] WEBHOOK_SECRET is not set — all API requests are refused and the app will reject every forwarded message with 403. " +
       "Set it in wa-service/.env to the same value as the app's WEBHOOK_SECRET.",
   );
 }
+
+// ── API access ───────────────────────────────────────────────────────────────
+// The service can read and send WhatsApp messages for every user and is reachable from
+// the internet, so everything except /health requires the secret shared with the app.
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+const sha256 = (value) => createHash("sha256").update(value).digest();
+app.use((req, res, next) => {
+  if (!WEBHOOK_SECRET) {
+    return res.status(503).json({ error: "WEBHOOK_SECRET is not set on the WA service" });
+  }
+  // Hashing first gives timingSafeEqual the equal lengths it needs
+  if (!timingSafeEqual(sha256(req.get("x-webhook-secret") ?? ""), sha256(WEBHOOK_SECRET))) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  next();
+});
+app.use(express.json());
+
+// userId becomes a directory name under auth/, which /connect and /pair delete
+app.param("userId", (req, res, next, userId) => {
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+    return res.status(400).json({ error: "userId tidak valid" });
+  }
+  next();
+});
+
 // History import on first link: only chats active within the window, capped per chat.
 const HISTORY_WINDOW_DAYS = Number(process.env.HISTORY_WINDOW_DAYS || 90);
 const HISTORY_PER_CHAT_LIMIT = Number(process.env.HISTORY_PER_CHAT_LIMIT || 500);
@@ -487,7 +516,10 @@ async function createSession(userId) {
       sessions.delete(userId);
 
       if (shouldReconnect) {
-        setTimeout(() => createSession(userId), 3000);
+        setTimeout(() => {
+          // The user may have asked for a new QR/pairing code in the meantime
+          if (!sessions.has(userId)) createSession(userId);
+        }, 3000);
       }
     }
   });
@@ -711,24 +743,18 @@ async function loadExistingSessions() {
   }
 }
 
-app.post("/session/:userId/connect", async (req, res) => {
-  const { userId } = req.params;
-  const QRCode = require("qrcode");
-
-  let sessionData;
+// Drop whatever half-linked session exists and wait until a new one can be linked
+// (WhatsApp accepts both a QR scan and a pairing code once the first QR is issued).
+async function startFreshSession(userId) {
   const authPath = path.join(__dirname, "auth", userId);
 
-  if (sessions.has(userId)) {
-    sessionData = sessions.get(userId);
-    if (sessionData.status === "connected") {
-      return res.json({ status: "connected" });
-    }
-    if (sessionData.qr) {
-      const qr = await QRCode.toDataURL(sessionData.qr);
-      return res.json({ status: "waiting_scan", qr });
-    }
-    // Session in memory but disconnected/stuck — remove it and start fresh
+  const stale = sessions.get(userId);
+  if (stale) {
     sessions.delete(userId);
+    stale.sock.ev.removeAllListeners();
+    try {
+      stale.sock.end(undefined);
+    } catch {}
   }
 
   // Delete stale auth so Baileys generates a new QR instead of trying to resume logged-out session
@@ -737,7 +763,7 @@ app.post("/session/:userId/connect", async (req, res) => {
     console.log(`[${userId}] Cleared stale auth, starting fresh session`);
   }
 
-  sessionData = await createSession(userId);
+  const sessionData = await createSession(userId);
 
   // Wait up to 30s for QR or connected (network can be slow on fetchLatestBaileysVersion)
   await new Promise((resolve) => {
@@ -753,6 +779,28 @@ app.post("/session/:userId/connect", async (req, res) => {
     }, 30000);
   });
 
+  return sessionData;
+}
+
+app.post("/session/:userId/connect", async (req, res) => {
+  const { userId } = req.params;
+  const QRCode = require("qrcode");
+
+  let sessionData;
+
+  if (sessions.has(userId)) {
+    sessionData = sessions.get(userId);
+    if (sessionData.status === "connected") {
+      return res.json({ status: "connected" });
+    }
+    if (sessionData.qr) {
+      const qr = await QRCode.toDataURL(sessionData.qr);
+      return res.json({ status: "waiting_scan", qr });
+    }
+  }
+
+  sessionData = await startFreshSession(userId);
+
   if (sessionData.status === "connected") {
     return res.json({ status: "connected" });
   }
@@ -763,6 +811,37 @@ app.post("/session/:userId/connect", async (req, res) => {
 
   const qr = await QRCode.toDataURL(sessionData.qr);
   res.json({ status: "waiting_scan", qr });
+});
+
+// Link with an 8-character code typed into WhatsApp, for users whose only device is the
+// phone that holds the WhatsApp account and who therefore cannot scan a QR.
+app.post("/session/:userId/pair", async (req, res) => {
+  const { userId } = req.params;
+  const phoneNumber = String(req.body?.phoneNumber ?? "");
+  if (!/^\d{8,15}$/.test(phoneNumber)) {
+    return res.status(400).json({ error: "phoneNumber tidak valid" });
+  }
+
+  if (sessions.get(userId)?.status === "connected") {
+    return res.json({ status: "connected" });
+  }
+
+  // Always start fresh: a code belongs to the number and keys it was requested with
+  const sessionData = await startFreshSession(userId);
+  if (sessionData.status === "connected") {
+    return res.json({ status: "connected" });
+  }
+  if (!sessionData.qr) {
+    return res.status(504).json({ error: "WhatsApp tidak merespons — coba lagi" });
+  }
+
+  try {
+    const code = await sessionData.sock.requestPairingCode(phoneNumber);
+    res.json({ status: "waiting_code", code });
+  } catch (err) {
+    console.error(`[${userId}] pairing code failed:`, err);
+    res.status(502).json({ error: "Gagal meminta kode — coba lagi" });
+  }
 });
 
 app.get("/session/:userId/qr", async (req, res) => {
@@ -959,17 +1038,6 @@ app.get("/media/:messageId", (req, res) => {
     }
   }
   res.status(404).json({ error: "not found or expired" });
-});
-
-app.get("/health", (req, res) => {
-  res.json({
-    status: "ok",
-    sessions: sessions.size,
-    active: [...sessions.entries()].map(([id, s]) => ({
-      userId: id,
-      status: s.status,
-    })),
-  });
 });
 
 // Baileys emits async errors outside request handlers — without these guards a

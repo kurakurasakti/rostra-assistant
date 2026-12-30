@@ -72,16 +72,18 @@ Injection attempts are inserted with `classification = 'injection_attempt'` and 
 
 ### WhatsApp (`lib/whatsapp.ts`)
 
-Talks to `rostra-wa` REST API (`WA_SERVICE_URL`). `normalizeWANumber()` handles Indonesian format variants (`08x`, `8x`, `62x`) and Excel scientific notation.
+Talks to `rostra-wa` REST API (`WA_SERVICE_URL`), always through `waServiceFetch()` (`lib/wa-service.ts`): the service rejects requests without `WEBHOOK_SECRET`, which must match in Vercel, the WA service and the Supabase Edge Functions. `normalizeWANumber()` handles Indonesian format variants (`08x`, `8x`, `62x`) and Excel scientific notation.
 
 Webhook at `POST /api/webhook/whatsapp` receives events from `rostra-wa` — must return 200 immediately, heavy processing is fire-and-forget via `processIncomingMessage()`.
 
 ### Scheduler (`lib/scheduler.ts`)
 
 `generateScheduledMessages()` creates 3 types of reminders on order save:
-- `konfirmasi_pesanan` — now + 5 min
+- `konfirmasi_pesanan` — now + 5 min, once per order
 - `pengingat_pembayaran` — per payment stage, `reminder_days_before` days before due at 09:00 WIB
 - `pengingat_janji_temu` — `reminder_hours_before` before appointment
+
+Save orders through `saveOrder()` (`lib/orders.ts`): it updates payment stages and appointments by id, so paid status survives edits. First-run flow is `/mulai`; `/pesanan/baru` is the one-page order form.
 
 All times calculated in `Asia/Jakarta` (WIB). Scheduler Edge Function (Phase 3) polls `scheduled_messages` every 5 min via pg_cron.
 
@@ -107,12 +109,13 @@ All times calculated in `Asia/Jakarta` (WIB). Scheduler Edge Function (Phase 3) 
 | `POST /api/messages/send` | Send via rostra-wa + save outgoing + feedback loop |
 | `POST /api/classify` | Standalone message classification |
 | `POST /api/whatsapp/connect` | Register device on rostra-wa + return QR |
+| `POST /api/whatsapp/pair` | Request a pairing code, to link WhatsApp from the same phone |
 | `GET /api/whatsapp/status` | Poll device connection status from rostra-wa |
 | `POST /api/settings/analyze-chat` | Parse WhatsApp .txt export, return senders |
 | `POST /api/settings/analyze-voice` | AI analyze chat messages → brand_voice string |
 | `POST /api/settings/extract-business` | AI extract business knowledge from free text |
 | `POST /api/settings/save-business` | Save raw + structured business knowledge |
-| `POST /api/schedules/generate` | Regenerate scheduled_messages for an order |
+| `POST /api/schedules/generate` | Rebuild an order's pending scheduled_messages (cancels old ones first; none for finished/cancelled orders) |
 
 ---
 

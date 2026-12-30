@@ -179,6 +179,7 @@ async function loadDashboard(): Promise<DashboardData | null> {
       .select("amount, due_date, name, orders!inner(user_id, clients!inner(name, whatsapp_number))")
       .eq("paid", false)
       .eq("orders.user_id", user.id)
+      .neq("orders.status", "dibatalkan")
       .lte("due_date", localDateKey(now))
       .order("due_date", { ascending: true }),
     supabase
@@ -331,9 +332,12 @@ export default function DashboardPage() {
   })
 
   const setupSteps = [
-    { title: "Hubungkan WhatsApp", href: "/settings?tab=whatsapp", done: data.waConnected },
-    { title: "Tambah klien pertama", href: "/clients", done: data.totalClients > 0 },
-    { title: "Buat pesanan dan jadwal tagihan", href: "/clients", done: data.hasAnyOrder },
+    { title: "Hubungkan WhatsApp", href: "/mulai", done: data.waConnected },
+    {
+      title: "Catat pesanan, pengingat jalan sendiri",
+      href: "/pesanan/baru",
+      done: data.hasAnyOrder,
+    },
   ]
   const setupDone = setupSteps.filter((s) => s.done).length
 
@@ -352,11 +356,11 @@ export default function DashboardPage() {
           <WhatsAppStatus connected={data.waConnected} />
         </div>
         <div className="flex gap-2">
-          <Link href="/clients" className={buttonVariants({ variant: "outline", size: "sm" })}>
-            Tambah klien
-          </Link>
-          <Link href="/inbox" className={buttonVariants({ size: "sm" })}>
+          <Link href="/inbox" className={buttonVariants({ variant: "outline", size: "sm" })}>
             Buka inbox
+          </Link>
+          <Link href="/pesanan/baru" className={buttonVariants({ size: "sm" })}>
+            Catat pesanan
           </Link>
         </div>
       </header>
@@ -475,13 +479,12 @@ export default function DashboardPage() {
                   </li>
                 ))}
               </ol>
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent("glim:open-wizard"))}
-                className="mt-3 text-sm font-medium text-primary hover:underline"
+              <Link
+                href="/mulai"
+                className="mt-3 inline-block text-sm font-medium text-primary hover:underline"
               >
-                Buka panduan
-              </button>
+                Lanjutkan
+              </Link>
             </section>
           )}
 
@@ -607,7 +610,7 @@ function WhatsAppStatus({ connected }: { connected: boolean }) {
     <p className="mt-3 flex flex-wrap items-center gap-x-2 text-sm text-foreground">
       <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden />
       WhatsApp belum terhubung, pesan pelanggan tidak masuk.
-      <Link href="/settings?tab=whatsapp" className="font-medium text-primary hover:underline">
+      <Link href="/mulai" className="font-medium text-primary hover:underline">
         Hubungkan
       </Link>
     </p>

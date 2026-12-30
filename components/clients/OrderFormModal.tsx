@@ -18,21 +18,15 @@ import {
 } from "@/components/ui/select"
 import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
-import { formatRupiah } from "@/lib/templates"
+import { type OrderFormData, toLocalDateTimeInput } from "@/lib/orders"
+import { formatRupiah, formatRupiahInput } from "@/lib/templates"
 import type { AppointmentForm, FullOrder, OrderStatus, PaymentStageForm } from "@/types"
 
 interface OrderFormModalProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   editingOrder: FullOrder | null
-  onSave: (data: {
-    description: string
-    totalPrice: number
-    status: OrderStatus
-    notes: string
-    stages: PaymentStageForm[]
-    appointments: AppointmentForm[]
-  }) => Promise<void>
+  onSave: (data: OrderFormData) => Promise<void>
 }
 
 function newStage(): PaymentStageForm {
@@ -56,12 +50,7 @@ function newAppt(): AppointmentForm {
   }
 }
 
-function formatRupiahInput(value: string): string {
-  const digits = value.replace(/\D/g, "")
-  if (!digits) return ""
-  return new Intl.NumberFormat("id-ID").format(Number(digits))
-}
-
+/** Form state is initialised from `editingOrder` on mount: pass a new `key` for each opening. */
 export default function OrderFormModal({
   open,
   onOpenChange,
@@ -76,10 +65,11 @@ export default function OrderFormModal({
   const [orderNotes, setOrderNotes] = useState(editingOrder?.notes ?? "")
   const [stages, setStages] = useState<PaymentStageForm[]>(
     editingOrder
-      ? editingOrder.payment_stages
+      ? [...editingOrder.payment_stages]
           .sort((a, b) => a.sort_order - b.sort_order)
           .map((s) => ({
             tempId: s.id,
+            id: s.id,
             name: s.name,
             amount: formatRupiah(s.amount),
             due_date: s.due_date,
@@ -91,8 +81,9 @@ export default function OrderFormModal({
     editingOrder
       ? editingOrder.appointments.map((a) => ({
           tempId: a.id,
+          id: a.id,
           title: a.title,
-          scheduled_at: a.scheduled_at.slice(0, 16),
+          scheduled_at: toLocalDateTimeInput(a.scheduled_at),
           location: a.location ?? "",
           reminder_hours_before: a.reminder_hours_before,
           notes: a.notes ?? "",
@@ -100,15 +91,6 @@ export default function OrderFormModal({
       : [],
   )
   const [saving, setSaving] = useState(false)
-
-  function resetForm() {
-    setOrderDesc("")
-    setOrderPrice("")
-    setOrderStatus("aktif")
-    setOrderNotes("")
-    setStages([newStage()])
-    setApptList([])
-  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -144,7 +126,7 @@ export default function OrderFormModal({
       description: orderDesc.trim(),
       totalPrice,
       status: orderStatus,
-      notes: orderNotes.trim() || (null as unknown as string),
+      notes: orderNotes.trim() || null,
       stages,
       appointments: apptList,
     })
@@ -152,13 +134,7 @@ export default function OrderFormModal({
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={(o) => {
-        onOpenChange(o)
-        if (!o) resetForm()
-      }}
-    >
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{editingOrder ? "Edit Pesanan" : "Buat Pesanan Baru"}</DialogTitle>
@@ -317,7 +293,7 @@ export default function OrderFormModal({
                     <Label className="text-xs">Ingatkan X hari sebelum</Label>
                     <Input
                       type="number"
-                      min={1}
+                      min={0}
                       max={30}
                       value={stage.reminder_days_before}
                       onChange={(e) =>

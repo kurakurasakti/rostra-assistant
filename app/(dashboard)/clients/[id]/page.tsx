@@ -42,6 +42,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Textarea } from "@/components/ui/textarea"
 import { apiFetch } from "@/lib/api-client"
+import { type OrderFormData, saveOrder } from "@/lib/orders"
 import { createClient } from "@/lib/supabase/client"
 import { cn } from "@/lib/utils"
 import { normalizeWANumber } from "@/lib/whatsapp"
@@ -77,6 +78,7 @@ export default function ClientDetailPage() {
   // Order modal state
   const [orderModalOpen, setOrderModalOpen] = useState(false)
   const [editingOrder, setEditingOrder] = useState<FullOrder | null>(null)
+  const [orderModalKey, setOrderModalKey] = useState(0)
 
   // Standalone appointment modal state
   const [apptModalOpen, setApptModalOpen] = useState(false)
@@ -181,11 +183,13 @@ export default function ClientDetailPage() {
 
   function openNewOrder() {
     setEditingOrder(null)
+    setOrderModalKey((k) => k + 1)
     setOrderModalOpen(true)
   }
 
   function openEditOrder(order: FullOrder) {
     setEditingOrder(order)
+    setOrderModalKey((k) => k + 1)
     setOrderModalOpen(true)
   }
 
@@ -234,17 +238,21 @@ export default function ClientDetailPage() {
     if (error || !newAppt) {
       toast.error("Gagal menyimpan janji temu.")
     } else {
-      let scheduledCount = 0
-      try {
-        const res = await fetch("/api/schedules/generate-appointment", {
+      const schedule = await apiFetch<{ count: number }>(
+        "/api/schedules/generate-appointment",
+        {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ appointment_id: newAppt.id }),
-        })
-        const d = await res.json()
-        scheduledCount = d.count ?? 0
-      } catch {}
-      toast.success(`Janji temu disimpan.${scheduledCount > 0 ? " Pengingat dijadwalkan." : ""}`)
+        },
+        "Gagal menjadwalkan pengingat.",
+      )
+      if (!schedule.ok)
+        toast.error(`Janji temu disimpan, tapi pengingat belum terjadwal. ${schedule.error}`)
+      else
+        toast.success(
+          `Janji temu disimpan.${schedule.data.count > 0 ? " Pengingat dijadwalkan." : ""}`,
+        )
       setApptModalOpen(false)
       loadData()
     }
@@ -253,120 +261,69 @@ export default function ClientDetailPage() {
 
   async function handleDeleteStandaloneAppointment(apptId: string) {
     const supabase = createClient()
-    await supabase.from("appointments").delete().eq("id", apptId)
+    // Cancel first: deleting the appointment clears appointment_id on its messages, after which
+    // the reminder could no longer be found and would still be sent.
+    const { error: cancelError } = await supabase
+      .from("scheduled_messages")
+      .update({ status: "dibatalkan" })
+      .eq("appointment_id", apptId)
+      .eq("status", "menunggu")
+    if (cancelError) {
+      toast.error("Gagal membatalkan pengingat. Janji temu belum dihapus.")
+      return
+    }
+    const { error } = await supabase.from("appointments").delete().eq("id", apptId)
+    if (error) {
+      toast.error("Gagal menghapus janji temu.")
+      return
+    }
     toast.success("Janji temu dihapus.")
     loadData()
   }
 
-  async function handleSaveOrder(data: {
-    description: string
-    totalPrice: number
-    status: "aktif" | "selesai" | "dibatalkan"
-    notes: string
-    stages: {
-      tempId: string
-      name: string
-      amount: string
-      due_date: string
-      reminder_days_before: number
-    }[]
-    appointments: {
-      tempId: string
-      title: string
-      scheduled_at: string
-      location: string
-      reminder_hours_before: number
-      notes: string
-    }[]
-  }) {
+  /** Rebuild the order's pending messages on the server from what is now in the DB. */
+  function syncSchedules(orderId: string) {
+    return apiFetch<{ count: number }>(
+      "/api/schedules/generate",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ order_id: orderId }),
+      },
+      "Gagal menjadwalkan pengingat.",
+    )
+  }
+
+  async function handleSaveOrder(data: OrderFormData) {
     const supabase = createClient()
     const {
       data: { user },
     } = await supabase.auth.getUser()
-    if (!user) return
-
-    let orderId = editingOrder?.id
-    if (orderId) {
-      await supabase
-        .from("orders")
-        .update({
-          description: data.description,
-          total_price: data.totalPrice,
-          status: data.status,
-          notes: data.notes || null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq("id", orderId)
-    } else {
-      const { data: newOrder, error } = await supabase
-        .from("orders")
-        .insert({
-          user_id: user.id,
-          client_id: clientId,
-          description: data.description,
-          total_price: data.totalPrice,
-          status: data.status,
-          notes: data.notes || null,
-        })
-        .select()
-        .single()
-      if (error || !newOrder) {
-        toast.error("Gagal membuat pesanan.")
-        return
-      }
-      orderId = newOrder.id
+    if (!user) {
+      toast.error("Sesi berakhir. Silakan masuk lagi.")
+      return
     }
 
-    await supabase.from("payment_stages").delete().eq("order_id", orderId)
-    if (data.stages.length > 0) {
-      await supabase.from("payment_stages").insert(
-        data.stages.map((s, i) => ({
-          order_id: orderId,
-          user_id: user.id,
-          name: s.name.trim(),
-          amount: Number(s.amount.replace(/\D/g, "")),
-          due_date: s.due_date,
-          reminder_days_before: s.reminder_days_before,
-          sort_order: i,
-          paid: false,
-        })),
-      )
-    }
-
-    await supabase.from("appointments").delete().eq("order_id", orderId)
-    if (data.appointments.length > 0) {
-      await supabase.from("appointments").insert(
-        data.appointments.map((a) => ({
-          order_id: orderId,
-          user_id: user.id,
-          client_id: clientId,
-          title: a.title.trim(),
-          scheduled_at: new Date(a.scheduled_at).toISOString(),
-          location: a.location.trim() || null,
-          reminder_hours_before: a.reminder_hours_before,
-          notes: a.notes.trim() || null,
-        })),
-      )
-    }
-
-    await supabase
-      .from("scheduled_messages")
-      .update({ status: "dibatalkan" })
-      .eq("order_id", orderId)
-      .eq("status", "menunggu")
-
-    let scheduledCount = 0
+    let orderId: string
     try {
-      const res = await fetch("/api/schedules/generate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ order_id: orderId }),
+      orderId = await saveOrder(supabase, {
+        userId: user.id,
+        clientId,
+        orderId: editingOrder?.id,
+        data,
       })
-      const d = await res.json()
-      scheduledCount = d.count ?? 0
-    } catch {}
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Gagal menyimpan pesanan.")
+      // The edit may be half applied (e.g. status saved, stages not): keep messages in line with it
+      if (editingOrder) await syncSchedules(editingOrder.id)
+      return
+    }
 
-    toast.success(`Pesanan disimpan. ${scheduledCount} pesan otomatis dijadwalkan.`)
+    const { ok, data: schedule, error } = await syncSchedules(orderId)
+    if (!ok) toast.error(`Pesanan disimpan, tapi pengingat belum terjadwal. ${error}`)
+    else if (data.status !== "aktif")
+      toast.success("Pesanan disimpan. Pesan otomatis untuk pesanan ini dihentikan.")
+    else toast.success(`Pesanan disimpan. ${schedule.count} pesan otomatis dijadwalkan.`)
     setOrderModalOpen(false)
     loadData()
   }
@@ -375,16 +332,21 @@ export default function ClientDetailPage() {
 
   async function handleMarkPaid(stage: PaymentStage) {
     const supabase = createClient()
-    await supabase
+    const { error: paidError } = await supabase
       .from("payment_stages")
       .update({ paid: true, paid_at: new Date().toISOString() })
       .eq("id", stage.id)
-    await supabase
+    if (paidError) {
+      toast.error("Gagal menandai lunas.")
+      return
+    }
+    const { error: cancelError } = await supabase
       .from("scheduled_messages")
       .update({ status: "dibatalkan" })
       .eq("payment_stage_id", stage.id)
       .eq("status", "menunggu")
-    toast.success(`${stage.name} ditandai lunas.`)
+    if (cancelError) toast.error("Ditandai lunas, tapi pengingatnya gagal dibatalkan.")
+    else toast.success(`${stage.name} ditandai lunas.`)
     loadData()
   }
 
@@ -408,8 +370,12 @@ export default function ClientDetailPage() {
 
   async function handleCancelMsg(msg: ScheduledMessage) {
     const supabase = createClient()
-    await supabase.from("scheduled_messages").update({ status: "dibatalkan" }).eq("id", msg.id)
-    toast.success("Pesan dibatalkan.")
+    const { error } = await supabase
+      .from("scheduled_messages")
+      .update({ status: "dibatalkan" })
+      .eq("id", msg.id)
+    if (error) toast.error("Gagal membatalkan pesan.")
+    else toast.success("Pesan dibatalkan.")
     loadData()
   }
 
@@ -732,6 +698,7 @@ export default function ClientDetailPage() {
 
       {/* Order Form Modal */}
       <OrderFormModal
+        key={orderModalKey}
         open={orderModalOpen}
         onOpenChange={setOrderModalOpen}
         editingOrder={editingOrder}
