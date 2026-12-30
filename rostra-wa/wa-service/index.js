@@ -487,7 +487,10 @@ async function createSession(userId) {
       sessions.delete(userId);
 
       if (shouldReconnect) {
-        setTimeout(() => createSession(userId), 3000);
+        setTimeout(() => {
+          // The user may have asked for a new QR/pairing code in the meantime
+          if (!sessions.has(userId)) createSession(userId);
+        }, 3000);
       }
     }
   });
@@ -711,24 +714,18 @@ async function loadExistingSessions() {
   }
 }
 
-app.post("/session/:userId/connect", async (req, res) => {
-  const { userId } = req.params;
-  const QRCode = require("qrcode");
-
-  let sessionData;
+// Drop whatever half-linked session exists and wait until a new one can be linked
+// (WhatsApp accepts both a QR scan and a pairing code once the first QR is issued).
+async function startFreshSession(userId) {
   const authPath = path.join(__dirname, "auth", userId);
 
-  if (sessions.has(userId)) {
-    sessionData = sessions.get(userId);
-    if (sessionData.status === "connected") {
-      return res.json({ status: "connected" });
-    }
-    if (sessionData.qr) {
-      const qr = await QRCode.toDataURL(sessionData.qr);
-      return res.json({ status: "waiting_scan", qr });
-    }
-    // Session in memory but disconnected/stuck — remove it and start fresh
+  const stale = sessions.get(userId);
+  if (stale) {
     sessions.delete(userId);
+    stale.sock.ev.removeAllListeners();
+    try {
+      stale.sock.end(undefined);
+    } catch {}
   }
 
   // Delete stale auth so Baileys generates a new QR instead of trying to resume logged-out session
@@ -737,7 +734,7 @@ app.post("/session/:userId/connect", async (req, res) => {
     console.log(`[${userId}] Cleared stale auth, starting fresh session`);
   }
 
-  sessionData = await createSession(userId);
+  const sessionData = await createSession(userId);
 
   // Wait up to 30s for QR or connected (network can be slow on fetchLatestBaileysVersion)
   await new Promise((resolve) => {
@@ -753,6 +750,28 @@ app.post("/session/:userId/connect", async (req, res) => {
     }, 30000);
   });
 
+  return sessionData;
+}
+
+app.post("/session/:userId/connect", async (req, res) => {
+  const { userId } = req.params;
+  const QRCode = require("qrcode");
+
+  let sessionData;
+
+  if (sessions.has(userId)) {
+    sessionData = sessions.get(userId);
+    if (sessionData.status === "connected") {
+      return res.json({ status: "connected" });
+    }
+    if (sessionData.qr) {
+      const qr = await QRCode.toDataURL(sessionData.qr);
+      return res.json({ status: "waiting_scan", qr });
+    }
+  }
+
+  sessionData = await startFreshSession(userId);
+
   if (sessionData.status === "connected") {
     return res.json({ status: "connected" });
   }
@@ -763,6 +782,37 @@ app.post("/session/:userId/connect", async (req, res) => {
 
   const qr = await QRCode.toDataURL(sessionData.qr);
   res.json({ status: "waiting_scan", qr });
+});
+
+// Link with an 8-character code typed into WhatsApp, for users whose only device is the
+// phone that holds the WhatsApp account and who therefore cannot scan a QR.
+app.post("/session/:userId/pair", async (req, res) => {
+  const { userId } = req.params;
+  const phoneNumber = String(req.body?.phoneNumber ?? "");
+  if (!/^\d{8,15}$/.test(phoneNumber)) {
+    return res.status(400).json({ error: "phoneNumber tidak valid" });
+  }
+
+  if (sessions.get(userId)?.status === "connected") {
+    return res.json({ status: "connected" });
+  }
+
+  // Always start fresh: a code belongs to the number and keys it was requested with
+  const sessionData = await startFreshSession(userId);
+  if (sessionData.status === "connected") {
+    return res.json({ status: "connected" });
+  }
+  if (!sessionData.qr) {
+    return res.status(504).json({ error: "WhatsApp tidak merespons — coba lagi" });
+  }
+
+  try {
+    const code = await sessionData.sock.requestPairingCode(phoneNumber);
+    res.json({ status: "waiting_code", code });
+  } catch (err) {
+    console.error(`[${userId}] pairing code failed:`, err);
+    res.status(502).json({ error: "Gagal meminta kode — coba lagi" });
+  }
 });
 
 app.get("/session/:userId/qr", async (req, res) => {

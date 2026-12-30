@@ -108,7 +108,7 @@ async function handlePOST(request: NextRequest) {
       .eq("id", authData.user.id)
       .maybeSingle()
 
-    const redirectTo = profile && !profile.onboarding_complete ? "/settings" : "/dashboard"
+    const redirectTo = profile && !profile.onboarding_complete ? "/mulai" : "/dashboard"
 
     return NextResponse.json({
       success: true,

@@ -180,6 +180,10 @@ export interface MessageTemplate {
 
 export interface PaymentStageForm {
   tempId: string
+  /** DB id when the stage already exists; saving updates that row instead of replacing it. */
+  id?: string
+  /** Only read when the stage is first created. */
+  paid?: boolean
   name: string
   amount: string
   due_date: string
@@ -188,6 +192,8 @@ export interface PaymentStageForm {
 
 export interface AppointmentForm {
   tempId: string
+  /** DB id when the appointment already exists. */
+  id?: string
   title: string
   scheduled_at: string
   location: string

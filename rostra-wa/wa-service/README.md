@@ -14,6 +14,12 @@ Start a new WhatsApp session. If session exists and is connected, returns immedi
 **Response (waiting scan):** `{ status: "waiting_scan", qr: "data:image/png;base64,..." }`
 **Response (connected):** `{ status: "connected" }`
 
+### `POST /session/:userId/pair`
+Link with a code typed into WhatsApp instead of a QR scan. Always starts a fresh session unless already connected.
+
+**Body:** `{ phoneNumber: "628xxx" }`
+**Response:** `{ status: "waiting_code", code: "ABCD1234" }` or `{ status: "connected" }`
+
 ### `GET /session/:userId/qr`
 Get current QR code for an ongoing session.
 

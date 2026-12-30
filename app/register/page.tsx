@@ -130,7 +130,7 @@ export default function RegisterPage() {
         }
       }
 
-      router.push("/settings")
+      router.push("/mulai")
       router.refresh()
     } catch (err) {
       console.error("[register] unexpected error:", err)
