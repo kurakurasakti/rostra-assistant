@@ -10,15 +10,15 @@ export function FaqAccordion() {
   return (
     <div className="space-y-2">
       {faqs.map((faq, i) => (
-        <div key={i} className="border border-[#E8E4DC] rounded-xl overflow-hidden bg-white">
+        <div key={i} className="border border-[#DFE7E8] rounded-xl overflow-hidden bg-white">
           <button
             onClick={() => setOpen(open === i ? null : i)}
-            className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[#F8F6F2] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#703c8b] focus-visible:ring-inset"
+            className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[#F5F9F9] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-inset"
             aria-expanded={open === i}
           >
-            <span className="font-medium text-[#1A1A18] text-sm leading-snug pr-4">{faq.q}</span>
+            <span className="font-medium text-[#0d1117] text-sm leading-snug pr-4">{faq.q}</span>
             <ChevronDown
-              className={`w-4 h-4 text-[#6B6862] transition-transform duration-200 flex-shrink-0 ${open === i ? "rotate-180" : ""}`}
+              className={`w-4 h-4 text-[#56606B] transition-transform duration-200 flex-shrink-0 ${open === i ? "rotate-180" : ""}`}
               aria-hidden="true"
             />
           </button>
@@ -29,7 +29,7 @@ export function FaqAccordion() {
             }`}
           >
             <div className="overflow-hidden">
-              <div className="px-5 pb-4 pt-3 text-sm text-[#6B6862] leading-relaxed border-t border-[#E8E4DC]">
+              <div className="px-5 pb-4 pt-3 text-sm text-[#56606B] leading-relaxed border-t border-[#DFE7E8]">
                 {faq.a}
               </div>
             </div>

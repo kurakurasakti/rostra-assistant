@@ -46,8 +46,7 @@ export async function proxy(request: NextRequest) {
     "/landing",
     "/favicon.ico",
     "/icon.svg",
-    "/apple-icon.svg",
-    "/og-image.svg",
+    "/apple-icon.png",
     "/opengraph-image",
   ]
   const pathname = request.nextUrl.pathname
@@ -66,6 +65,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|assets|landing|favicon.ico|icon.svg|apple-icon.svg|og-image.svg).*)",
+    "/((?!_next/static|_next/image|assets|landing|favicon.ico|icon.svg|apple-icon.png).*)",
   ],
 }

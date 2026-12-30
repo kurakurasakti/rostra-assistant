@@ -1,9 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
-  <title>The Dual G-Exchange</title>
-  <!-- Inbound dialogue arc -->
-  <path d="M 62 26 H 114 C 148 26 174 52 174 86 C 174 94 168 100 160 100 C 152 100 146 94 146 86 C 146 66 130 52 110 52 H 62 C 48 52 38 62 38 76 C 38 84 32 90 24 90 C 16 90 10 84 10 76 C 10 48 34 26 62 26 Z" fill="#25211E"/>
-  <!-- Outbound response arc forming the G crossbar -->
-  <path d="M 26 122 C 34 122 40 128 40 136 C 40 148 52 158 66 158 H 116 C 134 158 148 144 148 126 V 112 H 110 C 102 112 96 106 96 98 C 96 90 102 84 110 84 H 162 C 170 84 176 90 176 98 V 126 C 176 158 150 184 116 184 H 66 C 38 184 14 162 14 136 C 14 128 20 122 26 122 Z" fill="#25211E"/>
-  <!-- Spark between dialogue streams -->
-  <path d="M 106.0 70.0 Q 110.8 89.2 130.0 94.0 Q 110.8 98.8 106.0 118.0 Q 101.2 98.8 82.0 94.0 Q 101.2 89.2 106.0 70.0 Z" fill="#F59E0B"/>
-</svg>
