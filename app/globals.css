@@ -393,3 +393,9 @@
     }
   }
 }
+
+/* Cobalt is too dim as text on the ink background, so dark mode uses the light tint.
+   Filled buttons keep cobalt. Pages marked .force-light are unaffected. */
+.dark :is(.text-primary, .text-brand):not(.force-light *) {
+  color: var(--brand-light);
+}
