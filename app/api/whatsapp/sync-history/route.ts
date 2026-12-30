@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { withErrorHandler } from "@/lib/api-handler"
 import { createClient } from "@/lib/supabase/server"
+import { waServiceFetch } from "@/lib/wa-service"
 
 // Triggered by frontend ~10s after WA connection detected.
 // Tells rostra-wa to re-forward its cached messaging-history.set batch to /api/webhook/whatsapp/history.
@@ -15,10 +16,14 @@ async function handlePOST() {
   if (!waUrl) return NextResponse.json({ error: "WA_SERVICE_URL not configured" }, { status: 500 })
 
   try {
-    const res = await fetch(`${waUrl}/session/${user.id}/sync-history`, {
+    const res = await waServiceFetch(`/session/${user.id}/sync-history`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
     })
+    if (!res.ok) {
+      console.error("[whatsapp/sync-history] WA service failed:", res.status)
+      return NextResponse.json({ error: "Layanan WhatsApp tidak merespons." }, { status: 502 })
+    }
     const data = await res.json().catch(() => ({}))
     return NextResponse.json(data)
   } catch (err) {

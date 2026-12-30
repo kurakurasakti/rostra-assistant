@@ -2,6 +2,7 @@ import { timingSafeEqual } from "crypto"
 import { NextResponse } from "next/server"
 import { withErrorHandler } from "@/lib/api-handler"
 import { createServiceClient } from "@/lib/supabase/server"
+import { waServiceFetch } from "@/lib/wa-service"
 
 /**
  * Called by the rostra-wa service when a Baileys session connects.
@@ -50,7 +51,7 @@ async function handlePOST(request: Request) {
       )
       const waUrl = process.env.WA_SERVICE_URL?.replace(/\/$/, "")
       if (waUrl) {
-        fetch(`${waUrl}/session/${userId}/disconnect`, { method: "POST" }).catch((err) => console.error("[whatsapp/connected] background task failed:", err))
+        waServiceFetch(`/session/${userId}/disconnect`, { method: "POST" }).catch((err) => console.error("[whatsapp/connected] background task failed:", err))
       }
       return NextResponse.json(
         { error: "WhatsApp number already linked to another account" },

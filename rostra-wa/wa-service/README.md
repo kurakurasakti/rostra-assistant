@@ -8,6 +8,8 @@ This service is a standalone Express server that manages WhatsApp Web sessions. 
 
 ## Endpoints
 
+All endpoints except `/health` require the header `x-webhook-secret: $WEBHOOK_SECRET`.
+
 ### `POST /session/:userId/connect`
 Start a new WhatsApp session. If session exists and is connected, returns immediately. Otherwise creates a fresh session, clears stale auth, and waits up to 30s for QR generation or connection.
 
@@ -42,9 +44,9 @@ Log out and remove a session.
 **Response:** `{ success: true }`
 
 ### `GET /health`
-Health check with active session list.
+Health check, no secret needed.
 
-**Response:** `{ status: "ok", sessions: 0, active: [] }`
+**Response:** `{ status: "ok" }`
 
 ## Environment Variables
 
@@ -52,7 +54,11 @@ Health check with active session list.
 |---|---|---|
 | `PORT` | `3001` | Express server port |
 | `NEXT_APP_URL` | `http://localhost:3000` | Next.js app base URL for webhooks & callbacks |
-| `WEBHOOK_SECRET` | `""` | Secret sent as `x-webhook-secret` header to webhook |
+| `WEBHOOK_SECRET` | `""` | Shared with the app (same value there). Sent as `x-webhook-secret` to webhooks, and required in that header on every request to this service except `/health` |
+
+## Deploying on Railway
+
+Root directory `/rostra-wa/wa-service`, start command `npm start`, and a volume mounted at `/app/auth` so linked numbers survive a deploy.
 
 ## Startup
 

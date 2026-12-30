@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { withErrorHandler } from "@/lib/api-handler"
 import { createClient } from "@/lib/supabase/server"
+import { waServiceFetch } from "@/lib/wa-service"
 import { normalizeWANumber } from "@/lib/whatsapp"
 
 /**
@@ -23,7 +24,7 @@ async function handlePOST(request: Request) {
   const waUrl = process.env.WA_SERVICE_URL?.replace(/\/$/, "")
   if (!waUrl) return NextResponse.json({ error: "WA_SERVICE_URL not configured" }, { status: 500 })
 
-  const res = await fetch(`${waUrl}/session/${user.id}/pair`, {
+  const res = await waServiceFetch(`/session/${user.id}/pair`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ phoneNumber }),

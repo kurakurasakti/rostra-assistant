@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server"
 import { withErrorHandler } from "@/lib/api-handler"
 import { createClient } from "@/lib/supabase/server"
+import { waServiceFetch } from "@/lib/wa-service"
 
 async function handlePOST() {
   const supabase = await createClient()
@@ -12,7 +13,7 @@ async function handlePOST() {
   const waUrl = process.env.WA_SERVICE_URL?.replace(/\/$/, "")
   if (!waUrl) return NextResponse.json({ error: "WA_SERVICE_URL not configured" }, { status: 500 })
 
-  const res = await fetch(`${waUrl}/session/${user.id}/connect`, { method: "POST" })
+  const res = await waServiceFetch(`/session/${user.id}/connect`, { method: "POST" })
   if (!res.ok) {
     const text = await res.text()
     return NextResponse.json({ error: `WA service error: ${text}` }, { status: 502 })

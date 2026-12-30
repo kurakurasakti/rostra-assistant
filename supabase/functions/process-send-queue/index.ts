@@ -13,6 +13,11 @@ Deno.serve(async (_req) => {
     if (!waServiceUrl) {
       return Response.json({ error: "WA_SERVICE_URL not set" }, { status: 500 })
     }
+    // The WA service rejects requests without the shared secret
+    const webhookSecret = Deno.env.get("WEBHOOK_SECRET")
+    if (!webhookSecret) {
+      return Response.json({ error: "WEBHOOK_SECRET not set" }, { status: 500 })
+    }
 
     const { data: items, error } = await supabase
       .from("send_queue")
@@ -54,7 +59,7 @@ Deno.serve(async (_req) => {
       try {
         const res = await fetch(`${waServiceUrl}/session/${item.user_id}/send`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "x-webhook-secret": webhookSecret },
           body: JSON.stringify({ to: item.to_number, message: item.message }),
         })
 

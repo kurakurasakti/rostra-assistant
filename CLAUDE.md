@@ -72,7 +72,7 @@ Injection attempts are inserted with `classification = 'injection_attempt'` and 
 
 ### WhatsApp (`lib/whatsapp.ts`)
 
-Talks to `rostra-wa` REST API (`WA_SERVICE_URL`). `normalizeWANumber()` handles Indonesian format variants (`08x`, `8x`, `62x`) and Excel scientific notation.
+Talks to `rostra-wa` REST API (`WA_SERVICE_URL`), always through `waServiceFetch()` (`lib/wa-service.ts`): the service rejects requests without `WEBHOOK_SECRET`, which must match in Vercel, the WA service and the Supabase Edge Functions. `normalizeWANumber()` handles Indonesian format variants (`08x`, `8x`, `62x`) and Excel scientific notation.
 
 Webhook at `POST /api/webhook/whatsapp` receives events from `rostra-wa` — must return 200 immediately, heavy processing is fire-and-forget via `processIncomingMessage()`.
 

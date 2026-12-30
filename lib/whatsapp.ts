@@ -1,11 +1,7 @@
-const WA_BASE = () => {
-  const url = process.env.WA_SERVICE_URL?.replace(/\/$/, "")
-  if (!url) throw new Error("WA_SERVICE_URL not set")
-  return url
-}
+import { waServiceFetch } from "./wa-service"
 
 export async function sendTextMessage(to: string, message: string, userId: string): Promise<void> {
-  const res = await fetch(`${WA_BASE()}/session/${userId}/send`, {
+  const res = await waServiceFetch(`/session/${userId}/send`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ to, message }),
@@ -23,7 +19,7 @@ export async function fetchChatHistory(
   oldestMsgTimestampMs: number,
   count = 5,
 ): Promise<{ success: boolean; count?: number }> {
-  const res = await fetch(`${WA_BASE()}/session/${userId}/fetch-history`, {
+  const res = await waServiceFetch(`/session/${userId}/fetch-history`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -107,7 +103,7 @@ export async function getDeviceStatus(
   userId: string,
 ): Promise<{ connected: boolean; number?: string }> {
   try {
-    const res = await fetch(`${WA_BASE()}/session/${userId}/status`)
+    const res = await waServiceFetch(`/session/${userId}/status`)
     if (!res.ok) return { connected: false }
     const data = await res.json()
     return { connected: data.connected === true, number: data.number }

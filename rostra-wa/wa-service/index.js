@@ -1,6 +1,7 @@
 require("dotenv").config();
 const fs = require("fs");
 const path = require("path");
+const { createHash, timingSafeEqual } = require("crypto");
 
 const express = require("express");
 const makeWASocket = require("@whiskeysockets/baileys").default;
@@ -14,7 +15,6 @@ const {
 const pino = require("pino");
 
 const app = express();
-app.use(express.json());
 
 const sessions = new Map();
 // Pending on-demand fetchMessageHistory() requests, keyed by peerDataRequestSessionId
@@ -36,10 +36,39 @@ const PORT = process.env.PORT || 3800;
 
 if (!WEBHOOK_SECRET) {
   console.error(
-    "[wa-service] WEBHOOK_SECRET is not set — the app will reject every forwarded message with 403. " +
+    "[wa-service] WEBHOOK_SECRET is not set — all API requests are refused and the app will reject every forwarded message with 403. " +
       "Set it in wa-service/.env to the same value as the app's WEBHOOK_SECRET.",
   );
 }
+
+// ── API access ───────────────────────────────────────────────────────────────
+// The service can read and send WhatsApp messages for every user and is reachable from
+// the internet, so everything except /health requires the secret shared with the app.
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+const sha256 = (value) => createHash("sha256").update(value).digest();
+app.use((req, res, next) => {
+  if (!WEBHOOK_SECRET) {
+    return res.status(503).json({ error: "WEBHOOK_SECRET is not set on the WA service" });
+  }
+  // Hashing first gives timingSafeEqual the equal lengths it needs
+  if (!timingSafeEqual(sha256(req.get("x-webhook-secret") ?? ""), sha256(WEBHOOK_SECRET))) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  next();
+});
+app.use(express.json());
+
+// userId becomes a directory name under auth/, which /connect and /pair delete
+app.param("userId", (req, res, next, userId) => {
+  if (!/^[0-9a-f-]{36}$/i.test(userId)) {
+    return res.status(400).json({ error: "userId tidak valid" });
+  }
+  next();
+});
+
 // History import on first link: only chats active within the window, capped per chat.
 const HISTORY_WINDOW_DAYS = Number(process.env.HISTORY_WINDOW_DAYS || 90);
 const HISTORY_PER_CHAT_LIMIT = Number(process.env.HISTORY_PER_CHAT_LIMIT || 500);
@@ -1009,17 +1038,6 @@ app.get("/media/:messageId", (req, res) => {
     }
   }
   res.status(404).json({ error: "not found or expired" });
-});
-
-app.get("/health", (req, res) => {
-  res.json({
-    status: "ok",
-    sessions: sessions.size,
-    active: [...sessions.entries()].map(([id, s]) => ({
-      userId: id,
-      status: s.status,
-    })),
-  });
 });
 
 // Baileys emits async errors outside request handlers — without these guards a
